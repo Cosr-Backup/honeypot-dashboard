@@ -1,3 +1,5 @@
+<div align="center">
+
 # Honeypot Dashboard
 
 This is an SSH honeypot disguised as a badly configured Solana validator, with a public dashboard that shows who is breaking in,
@@ -5,7 +7,9 @@ where they come from, and what they type once they think they are inside.
 
 **Watch it live at [honeypot.brezgis.com](https://honeypot.brezgis.com).**
 
-![Stepping through the days on the attack map, where red marks the attackers who tried and amber the ones who got in](docs/demo.webp)
+<img src="docs/demo.webp" alt="Stepping through the days on the attack map, where red marks the attackers who tried and amber the ones who got in" width="100%">
+
+</div>
 
 [Cowrie](https://github.com/cowrie/cowrie) plays the server. It accepts some of the logins, offers a fake shell, and logs everything.
 This repo reads those logs and draws the page.
@@ -17,12 +21,26 @@ This repo reads those logs and draws the page.
 - **Campaigns** and **Networks** group the attackers by known botnet and by address block.
 - The charts cover the last 60 days, and the page updates itself every 30 seconds.
 
-| | |
-|---|---|
-| ![Clicking an attacker in the list, so that the map flies to Paris and opens a card about them](docs/attacker.webp) | ![Scrolling through the commands that attackers typed after getting in](docs/logins.webp) |
-| Clicking a nickname flies to that attacker on the map. | Successful Logins shows what they typed, with a note on what it does. |
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
 
-![Greatest Hits, with a one-sentence account of what each attacker did](docs/greatest-hits.webp)
+<img src="docs/attacker.webp" alt="Clicking an attacker in the list, so that the map flies to Paris and opens a card about them" width="100%">
+
+Clicking a nickname flies to that attacker on the map.
+
+</td>
+<td width="50%" align="center" valign="top">
+
+<img src="docs/logins.webp" alt="Scrolling through the commands that attackers typed after getting in" width="100%">
+
+Successful Logins shows what they typed, with a note on what it does.
+
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/greatest-hits.webp" alt="Greatest Hits, with a one-sentence account of what each attacker did" width="100%"></p>
 
 ## The bait
 
