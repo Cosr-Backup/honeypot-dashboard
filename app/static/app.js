@@ -78,10 +78,11 @@
     map.createPane('rings');
     map.getPane('rings').style.zIndex = 390;
     map.getPane('rings').style.pointerEvents = 'none';
-    // padding 1 = one extra screen in every direction, and the dots are redrawn
-    // during a drag (Leaflet only redraws on release), so fast drags don't
-    // show clipped or missing dots. A few hundred dots redraw in well under 1ms.
-    canvas = L.canvas({ padding: 1 });
+    // The dots are redrawn during a drag (Leaflet only redraws on release), so
+    // half an extra screen in every direction is enough to keep fast drags from
+    // showing clipped or missing dots. (A full extra screen made the canvas 9x
+    // the size of the map, which was a lot of pixels to push on Retina.)
+    canvas = L.canvas({ padding: 0.5 });
     svg = L.svg({ padding: 1, pane: 'rings' });
     var redrawQueued = false;
     map.on('move', function () {
@@ -100,13 +101,17 @@
     if (window.ResizeObserver) {
       new ResizeObserver(function () { map.invalidateSize(); }).observe($('map'));
     }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) { mapOnScreen = es[es.length - 1].isIntersecting; }).observe($('map'));
+    }
     if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(breathe);
   }
 
   // Every dot breathes slowly on its own phase and tempo (seeded from its IP),
-  // so the map shimmers instead of pulsing in unison. One full redraw of the
-  // dot canvas per frame, capped near 30 fps; rAF pauses it in hidden tabs.
-  var BREATHE_MS = 33, lastBreath = 0;
+  // so the map shimmers instead of pulsing in unison. Only the part of the
+  // canvas inside the map frame is redrawn, capped near 30 fps, and nothing is
+  // drawn while the map is scrolled out of view; rAF pauses it in hidden tabs.
+  var BREATHE_MS = 33, lastBreath = 0, mapOnScreen = true;
   function seed(ip) {   // FNV-1a hash -> [0, 1)
     var h = 2166136261;
     for (var i = 0; i < ip.length; i++) { h ^= ip.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -114,7 +119,7 @@
   }
   function breathe(now) {
     requestAnimationFrame(breathe);
-    if (now - lastBreath < BREATHE_MS || !canvas._map) return;
+    if (!mapOnScreen || now - lastBreath < BREATHE_MS || !canvas._map) return;
     lastBreath = now;
     var t = now / 1000;
     dotLayer.eachLayer(function (dot) {
@@ -126,6 +131,10 @@
       dot.options.fillOpacity = 0.22 + 0.58 * b;
       dot.options.opacity = 0.5 + 0.45 * b;
     });
+    // Leaflet clips its clear + draw to _redrawBounds (layer coordinates).
+    if (!map._animatingZoom) {
+      canvas._redrawBounds = L.bounds(map.containerPointToLayerPoint([0, 0]), map.containerPointToLayerPoint(map.getSize()));
+    }
     canvas._redraw();
   }
 
